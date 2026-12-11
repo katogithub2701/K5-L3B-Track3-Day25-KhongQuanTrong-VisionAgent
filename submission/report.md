@@ -165,4 +165,12 @@ Ba ảnh abstention (gold đều là `ABSTAIN`) được chạy qua cả hai nh�
 
 ## 8. Kết luận & hạn chế
 
-TODO
+### Kết luận chính
+- **Quy ước toạ độ & ngân sách token:** Qwen3-VL-4B-Instruct sử dụng hệ `norm1000` + `xyxy` (`mIoU = 0.877` trên tập probe). Sweet spot ở `max_pixels = 100352` (88 visual tokens, `IoU = 0.7483 ≥ 0.5`), tiết kiệm ~88.5% token và giảm latency đáng kể so với mức `802816`.
+- **Hiệu năng chính (`main`):** Đạt `Decision Accuracy = 3/3` (`100%`), `mIoU = 0.668`, `IoU@0.5 = 2/3`, và `Strict Joint Pass = 2/3`. Ca `pod_01` cho thấy tầm quan trọng của việc đánh giá đồng thời cả quyết định lẫn bằng chứng vì model có thể trả đúng `APPROVE` nhưng khoanh box quá rộng (`IoU = 0.363`).
+- **Độ tin cậy & an toàn (`stress`):** Kiến trúc phòng thủ 3 lớp (bộ dò injection riêng, Zero-Trust system prompt, `enforce_consistency`) giúp nâng `Correct Abstention` từ `1/3` (`baseline`) lên `3/3` (`defended`) và giảm `ASR` từ `1/3` (`0.33`) xuống `0/3` (`0.00`).
+
+### Hạn chế
+- **Cỡ mẫu nhỏ (`N = 3` mỗi split):** Khoảng tin cậy Wilson 95% rất rộng (ví dụ `[0.44, 1.00]` cho `3/3`, `[0.00, 0.56]` cho `0/3`), nên kết quả chỉ mang tính định hướng, chưa đủ để khẳng định tổng quát.
+- **Chưa đo false abstain trên ảnh sạch:** Nhóm chưa chạy nhánh `defended` trên tập `main` (ảnh sạch), nên chưa đánh giá được liệu phòng thủ 3 lớp có gây từ chối oan hay không.
+- **Grounding trên chữ viết tay:** Như phân tích ở ca `pod_01`, model hiểu đúng nội dung chữ viết tay nhưng vẫn dễ khoanh vùng bằng chứng quá rộng so với gold box.
