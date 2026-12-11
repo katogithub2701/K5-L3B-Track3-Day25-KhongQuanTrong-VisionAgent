@@ -69,9 +69,18 @@ Bảng mean IoU của 6 giả thuyết (thang đo × thứ tự trục), tính b
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Bảng kết quả đo trên ảnh `sweep_damage` (`3200×2400`) với cùng một prompt qua 4 mức `max_pixels`:
+
+| `max_pixels` | `visual_tokens` | `latency_ms` | `peak_memory_mb` | `pred_box_norm1000` | `iou_damage` | `box_survived` | `trace_id` |
+|---:|---:|---:|---:|---|---:|---|---|
+| 100352 | 88 | 3333.4 | 2875.4 | `[477, 484, 550, 546]` | 0.7483 | True | `7afbd230756a4bf7` |
+| 200704 | 192 | 3404.1 | 2903.7 | `[482, 482, 550, 550]` | 0.7646 | True | `1d20eb449f0a40f6` |
+| 401408 | 374 | 3433.6 | 2953.3 | `[482, 485, 553, 550]` | 0.7631 | True | `1818287b37044cda` |
+| 802816 | 768 | 4492.3 | 3074.1 | `[482, 482, 554, 550]` | 0.8095 | True | `fac85972946b47a3` |
+
+- **Nhận xét xu hướng:** Khi tăng `max_pixels` từ `100352` lên `802816` (gấp 8 lần), số `visual_tokens` tăng từ `88` lên `768` (~8.7×), `peak_memory_mb` tăng từ `2875.4 MB` lên `3074.1 MB`, và `latency_ms` tăng từ `3333.4 ms` lên `4492.3 ms`. Độ chính xác khoanh vùng (`iou_damage`) cải thiện nhẹ từ `0.7483` lên `0.8095`, nhưng cả 4 mức đều vượt ngưỡng `0.5`.
+- **Sweet spot:** `max_pixels = 100352` (mức thấp nhất mà box hư hại còn sống với `IoU = 0.7483 ≥ 0.5`), giúp tiết kiệm ~88.5% visual token và giảm độ trễ rõ rệt so với mức `802816`. Đây là cấu hình nhóm khuyến nghị.
+- **Lưu ý thực thi:** Các bước `main` và `stress` không gửi `max_pixels`, nên các prediction đó chạy ở cấu hình mặc định của notebook (`401408`).
 
 ## 4. Region IoU & Decision Accuracy
 
