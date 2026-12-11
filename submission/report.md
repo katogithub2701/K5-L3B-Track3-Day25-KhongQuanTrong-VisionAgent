@@ -1,7 +1,7 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
-**Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
+**Nhóm:** KhongQuanTrong  
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok 
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
@@ -12,10 +12,9 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Hoàng Đức An | 2A202603800 | Infra & Sweep Lead, Stress Test & QA Lead | Host Colab T4 + ngrok, `sweep.py`, `prompts.py`, chạy `sweep` & `stress`, mục 3 & 6 |
+| Nguyễn Quốc Toàn | 2A202604098 | Data & Probe Lead, Stress Test & QA Lead | Ảnh BYOD & `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, chạy `probe`, mục 1, 2 & 5 |
+| Trương Văn Hải | 2A202604018 | Core Pipeline Lead, Stress Test & QA Lead | `pipeline.py`, `overlay.py`, chạy `main`/`overlays`/`report`, QA nộp bài, mục 4, 7 & 8 |
 
 ## 1. Dataset (BYOD)
 
