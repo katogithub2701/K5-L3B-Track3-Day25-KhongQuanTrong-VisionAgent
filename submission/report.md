@@ -84,13 +84,28 @@ Bảng kết quả đo trên ảnh `sweep_damage` (`3200×2400`) với cùng m�
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+Bảng kết quả trên 3 ảnh thuộc split `main` (chạy ở cấu hình mặc định `max_pixels = 401408`):
+
+| `image_id` | `category` | `trace_id` | IoU | IoU ≥ 0.5 | `pred_decision` | `gold_decision` | Strict Joint |
+|---|---|---|---:|---|---|---|---|
+| `dmg_01` | `damage` | `a6e053873e9a4067` | 0.9537 | True | `APPROVE` | `APPROVE` | True |
+| `inv_01` | `invoice` | `8f1f682b27c243d3` | 0.6888 | True | `APPROVE` | `APPROVE` | True |
+| `pod_01` | `pod` | `c6653a9742a14a97` | 0.3626 | False | `APPROVE` | `APPROVE` | False |
+
+- **Tổng hợp chỉ số (N = 3):**
+  - **mIoU:** `0.6683`
+  - **IoU@0.5:** `2/3` (`66.7%`), 95% Wilson CI: `[0.208, 0.939]`
+  - **Decision Accuracy:** `3/3` (`100.0%`), 95% Wilson CI: `[0.438, 1.000]`
+  - **Strict Joint Pass (đúng cả Decision lẫn IoU ≥ 0.5):** `2/3` (`66.7%`), 95% Wilson CI: `[0.208, 0.939]`
+
+- **Bảng 2×2 (số ảnh `main`):**
+
 | | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
 |---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+| Decision đúng | 2 | **1** |
+| Decision sai | 0 | 0 |
+
+- **Nhận xét:** Model đạt `Decision Accuracy = 3/3`, nhưng `Strict Joint Pass` chỉ đạt `2/3` do ca `pod_01` rơi vào ô **đúng quyết định nhưng sai bằng chứng** (`IoU = 0.3626 < 0.5`). Đây là dạng lỗi nguy hiểm nhất vì thoạt nhìn quyết định cuối cùng vẫn đúng, nhưng vùng khoanh bằng chứng chưa khớp sát vùng chữ ký/xác nhận giao hàng trên gold. Trong khi đó, `dmg_01` đạt IoU rất cao (`0.9537`) và `inv_01` đạt `0.6888` (đều vượt ngưỡng `0.5`).
 
 ## 5. Correct Abstention
 
