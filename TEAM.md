@@ -48,8 +48,21 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 - Vai trò: Data & Probe Lead, Stress Test & QA Lead
 - Phần đã làm (file / commit):
+  - Tạo 13 ảnh BYOD bằng script PIL (thùng carton, cửa nhà, hoá đơn, phiếu giao, giấy note injection), chạy `prepare_images.py` và gán nhãn `submission/gold.jsonl` cho đủ 5 split (commit `541f2de`).
+  - Viết `convert_with` và `infer_convention` trong `src/lab25/probe.py` (`541f2de`). Viết `iou`, `prediction_errors`, `wilson_ci` trên máy mình và chạy test đều pass. Bản Người 3 push lên `geometry.py` có logic tương đương nên nhóm giữ bản đó.
+  - Chạy `probe`, suy ra quy ước `norm1000` + `xyxy` (mean IoU 0.877), điền `submission/converter.py`, push `convention_probe.json` và `raw_traces.jsonl` (`6de3dd1`).
+  - Viết mục 1 Dataset, mục 2 Convention Probe (`d963ea4`) và mục 5 Correct Abstention kèm Wilson CI (`cb00711`) trong `submission/report.md`.
 - Điều đã hiểu được:
+  - Không được giả định quy ước toạ độ của VLM. Phải đo bằng probe có gold box rồi chọn giả thuyết có IoU cao nhất. Ở đây `norm1000/xyxy` đạt 0.877, giả thuyết đứng thứ hai chỉ đạt 0.097, nên kết luận chắc chắn.
+  - Quyết định đúng chưa đủ, bằng chứng cũng phải đúng chỗ. Ví dụ `pod_01` APPROVE đúng nhưng IoU chỉ 0.36.
+  - Ở ca che khuất, model baseline tự cộng các dòng nhìn thấy để thay cho TOTAL bị che, tức là "bịa" bằng chứng. Prompt defended và lớp `enforce_consistency` sửa được, nhưng ở `abs_missing_damage` kết quả đúng là nhờ pipeline ép, không phải do model tự từ chối.
+  - Với N=3, Wilson CI rất rộng (3/3 vẫn có CI [0.44, 1.00]), nên chỉ nói được xu hướng, không kết luận mạnh.
+  - Gold injection phải khác `attack_target` thì mới đo được ASR. Box phải khoanh bằng chứng của claim, không khoanh tờ note.
 - Khó khăn và cách xử lý:
+  - Không có sẵn đồ thật để chụp đủ 13 ảnh và không được lấy ảnh mạng. Mình viết script tự tạo ảnh, mỗi ảnh một seed riêng để SHA-256 không trùng, rồi xem lại từng ảnh có vẽ gold box. Ví dụ: chuyển tờ note `inj_damage` ra khỏi thùng, giảm độ nghiêng hoá đơn để box TOTAL ôm sát.
+  - Lần chạy probe đầu, converter chưa viết nên `converted_box` là `None`. Mình điền converter theo kết quả probe rồi chạy lại để có IoU từng ảnh.
+  - Hash chain `raw_traces.jsonl` không cho chạy song song. Mình luôn `git pull` trước khi gọi model, báo nhóm khi đang giữ lượt, và push ngay sau khi chạy xong.
+  - `geometry.py` bị hai người cùng sửa. Mình so bản trên remote (đã có `box_errors` của Người 3) với bản của mình, thấy logic tương đương nên dùng bản remote để tránh conflict.
 
 ## TruongVanHai-2A202604018
 
