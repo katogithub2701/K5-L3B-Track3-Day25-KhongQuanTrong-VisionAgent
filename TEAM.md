@@ -68,5 +68,15 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 - Vai trò: Core Pipeline Lead, Stress Test & QA Lead
 - Phần đã làm (file / commit):
+  - Hoàn thiện `box_errors`, `iou`, `prediction_errors`, `wilson_ci` trong `src/lab25/geometry.py` trước khi gán gold box và chạy `pytest` pass.
+  - Viết `enforce_consistency` trong `src/lab25/pipeline.py` và `norm1000_to_pixels`, `draw_overlay` trong `src/lab25/overlay.py`.
+  - Chạy `run_lab.py main` sinh `submission/predictions_main.jsonl`, chạy `run_lab.py overlays` tạo 15 ảnh overlay trong `submission/overlays/`, và chạy `run_lab.py report` sinh `outputs/metrics_auto.md`.
+  - Viết mục 4 (Region IoU & Decision Accuracy, `1f5c234`), mục 7 (Handwriting Case `pod_01`, `35bea45`), và mục 8 (Kết luận & hạn chế, `fd237b4`) trong `submission/report.md`.
+  - Kiểm tra QA cuối: `submission/` đúng 11 mục, `run_lab.py check` OK, `pytest tests/test_public.py` pass 23/23.
 - Điều đã hiểu được:
+  - Evidence-First và Strict Joint Pass: `Decision Accuracy` đạt 3/3 nhưng `Strict Joint Pass` chỉ đạt 2/3 vì `pod_01` có `IoU = 0.3626 < 0.5`; quyết định đúng mà khoanh sai bằng chứng là lỗi nguy hiểm nhất.
+  - Vai trò của `enforce_consistency`: ép đầu ra model về schema hợp lệ (đặc biệt khi model trả quyết định không có box hoặc sai kiểu), giúp pipeline không bị crash và đảm bảo tính nhất quán giữa `abstain`, `decision`, và `box_norm1000`.
+  - Phân tích ca chữ viết tay (`pod_01`): ở `max_pixels = 401408`, model đọc đúng nội dung chữ viết tay nhưng bị lỗi grounding (khoanh quá rộng).
 - Khó khăn và cách xử lý:
+  - Khi chạy `main` lần đầu, endpoint ngrok cũ bị ngắt kết nối (`WinError 10054`) → phối hợp với Infra Lead cập nhật `VLM_BASE_URL` và `VLM_API_KEY` mới để chạy lại thành công.
+  - Tuân thủ lượt ghi `raw_traces.jsonl` (chỉ 1 máy chạy model tại một thời điểm): luôn `git pull` trước khi chạy `main` và commit/push ngay sau khi hoàn tất.
