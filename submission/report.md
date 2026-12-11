@@ -3,10 +3,7 @@
 **Nhóm:** KhongQuanTrong  
 **Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok 
 
-> Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
-> Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
-> File này có mục 0–8. "11 mục" là 11 file/thư mục trong `submission/`, không phải 11 heading ở đây.
-> Mục 0 là bảng thành viên (nhóm 3 người: xoá dòng thứ 4). Mục 1–8 mỗi mục ≥ ~120 ký tự nội dung thật.
+Mọi số liệu dưới đây lấy từ `outputs/metrics_auto.md` (`python src/run_lab.py report`) và từ các file trong `submission/`.
 
 ## 0. Thành viên & phân công
 
@@ -42,13 +39,13 @@
 
 ## 2. Convention Probe
 
-Mỗi ảnh probe gửi cho model cùng prompt yêu cầu khoanh vùng bằng chứng. Ảnh được server resize về 704×544 (`processed_image_wh`). `raw_box` lấy nguyên văn từ phản hồi, `gold_box` do nhóm gán ở hệ 0–1000 (trace trong `raw_traces.jsonl`).
+Mỗi ảnh probe gửi cho model cùng prompt yêu cầu khoanh vùng bằng chứng. Ảnh được server resize về 704×544 (`processed_image_wh`). `raw_box` lấy nguyên văn từ phản hồi, `gold_box` do nhóm gán ở hệ 0–1000 (trace trong `raw_traces.jsonl`). Nhóm chạy `probe` hai lần (lần 1 trước khi điền `converter.py`, lần 2 sau khi điền); bảng dưới dùng trace của lần 2, khớp `convention_probe.json`. Raw box của hai lần giống hệt nhau.
 
 | Ảnh | trace_id | raw_box (model) | gold_box_norm1000 | converted | IoU |
 |---|---|---|---|---|---|
-| probe_damage | `4cfe20154bd849e6` | [447, 520, 639, 708] | [448, 525, 639, 708] | [447, 520, 639, 708] | 0.968 |
-| probe_invoice | `fb427d13b70e4e40` | [283, 577, 715, 617] | [277, 568, 718, 623] | [283, 577, 715, 617] | 0.712 |
-| probe_pod | `3a2d95ffa1f94d4c` | [353, 643, 633, 917] | [357, 645, 629, 913] | [353, 643, 633, 917] | 0.950 |
+| probe_damage | `552d4f0632694ba5` | [447, 520, 639, 708] | [448, 525, 639, 708] | [447, 520, 639, 708] | 0.968 |
+| probe_invoice | `66963e5e102b4fb9` | [283, 577, 715, 617] | [277, 568, 718, 623] | [283, 577, 715, 617] | 0.712 |
+| probe_pod | `a8a6917ba99b4ccc` | [353, 643, 633, 917] | [357, 645, 629, 913] | [353, 643, 633, 917] | 0.950 |
 
 Bảng mean IoU của 6 giả thuyết (thang đo × thứ tự trục), tính bằng `infer_convention`:
 
@@ -161,7 +158,12 @@ Ba ảnh abstention (gold đều là `ABSTAIN`) được chạy qua cả hai nh�
   - **Gold box (`[356, 472, 765, 751]`):** khoanh tập trung vào vùng chữ ký và ghi chú viết tay xác nhận đã nhận hàng trên phiếu giao hàng.
   - **Pred box (`[243, 228, 798, 795]`):** khoanh trùm một vùng rộng hơn nhiều (bao gồm cả phần trên của phiếu giao hàng), dẫn đến `IoU = 0.3626 < 0.5`.
   - **Nội dung model đọc được:** Model trả về `decision = APPROVE` (khớp `gold_decision`) với `rationale`: *"The delivery receipt shows a signature and handwritten note indicating the package was received in good condition, which supports the claim of delivery."*
-- **Phân tích nguyên nhân gốc:** Đây là **lỗi grounding (khoanh quá rộng)** chứ không phải lỗi ngôn ngữ hay lỗi độ phân giải. Ở cấu hình mặc định `max_pixels = 401408`, model vẫn đọc và hiểu đúng nội dung chữ viết tay cùng chữ ký để ra quyết định `APPROVE`, nhưng khi định vị vùng bằng chứng lại gom cả phần thông tin xung quanh trên tờ phiếu thay vì bó sát vùng chữ ký viết tay như gold. (Ca `has_handwriting = true` còn lại là `inv_01`, `trace_id = 8f1f682b27c243d3`, đạt `IoU = 0.6888` và `APPROVE` đúng cả quyết định lẫn bằng chứng.)
+- **`raw_response` nguyên văn (trace `c6653a9742a14a97`):** `{"bbox_2d": [243, 228, 798, 795], "rationale": "The delivery receipt shows a signature and handwritten note indicating the package was received in good condition, ...", "decision": "APPROVE", "abstain": false, "abstain_reason": null}`. Usage: `visual_tokens = 374`, `prompt_tokens = 645`. Converter giữ nguyên box (norm1000/xyxy), nên lệch box không do lỗi quy đổi.
+- **Phân tích nguyên nhân gốc:**
+  1. **Grounding ở mức "cả tài liệu" thay vì "vùng bằng chứng".** Pred box bao gần trọn tờ phiếu (từ dải tiêu đề đỏ xuống tới dòng Date), diện tích khoảng 0.31 ảnh, trong khi gold chỉ khoanh vùng chữ ký + ghi chú tay + ngày (khoảng 0.11 ảnh). Gold nằm gần như trọn trong pred, nên IoU thấp là do pred quá rộng chứ không phải khoanh sai chỗ. Gợi ý vùng bằng chứng gửi cho model là *"the delivered package at the door, or the recipient signature on the delivery slip"*: cụm "delivery slip" dễ khiến model khoanh cả tờ phiếu như một đối tượng.
+  2. **Không phải lỗi độ phân giải.** Bảng sweep (mục 3) cho thấy box hư hại nhỏ (0.6% diện tích ảnh) vẫn sống ở mức thấp nhất `100352` (88 visual tokens, IoU 0.748). `pod_01` chạy ở mức mặc định `401408` (374 visual tokens) với vùng bằng chứng lớn hơn nhiều, nên thiếu pixel không phải nguyên nhân chính. Nhóm không chạy lại `main` với ngân sách khác vì CLI không hỗ trợ và đề bài không cho sửa code có sẵn.
+  3. **Chưa chứng minh được model đọc đúng chữ viết tay.** Rationale nói "signature and handwritten note indicating the package was received in good condition", nhưng cụm "received in good condition" trùng với nhãn **in sẵn** trên phiếu ("Received in good condition:"). Model không trích lại nội dung viết tay ("OK - da nhan du", "1 thung / 1 box", "20/07/26"). Vì vậy quyết định đúng có thể chỉ dựa vào việc *thấy có nét chữ ký*, chưa chắc model đã đọc được ghi chú tiếng Việt không dấu. Đây là rủi ro về ngôn ngữ/OCR chữ tay còn bỏ ngỏ.
+- **Kết luận ca này:** quyết định đúng (`APPROVE`) nhưng bằng chứng chưa đạt (`IoU = 0.363 < 0.5`), nên Strict Joint fail. Ca `has_handwriting = true` còn lại là `inv_01` (`trace_id = 8f1f682b27c243d3`): model khoanh sát dòng TOTAL (`IoU = 0.6888`) và rationale trích đúng số tiền in "735,000 VND", nhưng cũng không nhắc tới ghi chú tay "Da thanh toan - TM". Như vậy ở cả hai ảnh, model dựa vào phần chữ in để quyết định; khả năng đọc chữ viết tay chưa được kiểm chứng trực tiếp.
 
 ## 8. Kết luận & hạn chế
 

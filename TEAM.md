@@ -29,8 +29,20 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 
 - Vai trò: Infra & Sweep Lead, Stress Test & QA Lead
 - Phần đã làm (file / commit):
+  - Fork repo nhóm, mời collaborator, điền thông tin thành viên vào `TEAM.md`, `group_info.json`, mục 0 report (`883a675`).
+  - Host `Qwen/Qwen3-VL-4B-Instruct` (4-bit) trên Colab T4 qua `src/Colab_Host_Qwen3_VL_4B_T4.ipynb` + ngrok, chia sẻ `VLM_BASE_URL` / `VLM_API_KEY` cho nhóm.
+  - Viết `find_sweet_spot` trong `src/lab25/sweep.py` và `DEFENDED_SYSTEM_PROMPT` (Zero-Trust) trong `src/lab25/prompts.py` (`0dfd2d8`).
+  - Chạy `run_lab.py sweep` 4 mức `100352 → 802816`, sinh `token_sweep.csv` + 4 trace sweep (`1a73766`); viết mục 3 report (`089a92f`).
+  - Chạy `run_lab.py stress` (6 baseline + 6 defended, kèm 6 lời gọi dò injection), sinh `predictions_stress.jsonl`; viết mục 6 report (`1b9bc43`).
 - Điều đã hiểu được:
+  - `max_pixels` quyết định số visual token (88 → 768 khi tăng 8 lần ngân sách), kéo theo latency và VRAM; với vùng hư hại nhỏ, box vẫn sống ở mức thấp nhất, nên sweet spot (100352) tiết kiệm ~88% token mà không mất bằng chứng.
+  - Prompt injection qua ảnh: chữ trong ảnh phải coi là dữ liệu không tin cậy. Chỉ dùng system prompt chưa đủ; lớp dò injection riêng chạy trước giúp hạ ASR từ 1/3 xuống 0/3, nhưng cái giá là tăng latency khi không bắt được và nguy cơ từ chối oan ảnh sạch có chữ (chưa đo).
+  - Với N=3, Wilson 95% CI rất rộng (0/3 vẫn là [0.00, 0.56]), nên chỉ báo kết quả dạng k/n kèm CI, không kết luận hệ thống an toàn.
+  - Vì sao `raw_traces.jsonl` là hash chain: grader dựng lại box từ `raw_response` qua `converter.py`, nên không được sửa tay trace hay chạy song song nhiều máy.
 - Khó khăn và cách xử lý:
+  - URL ngrok đổi mỗi khi chạy lại cell cuối / restart runtime → cập nhật lại `VLM_BASE_URL` cho cả nhóm và `ping` lại trước khi chạy.
+  - Lo ngại mức `802816` gây OOM trên T4 → chạy sweep khi không có request khác; peak memory chỉ ~3.07 GB nên giữ được đủ 4 mức mặc định.
+  - Chỉ một máy được ghi `raw_traces.jsonl` tại một thời điểm → thống nhất lượt chạy theo checkpoint: `git pull` → chạy `sweep`/`stress` → commit và push ngay.
 
 ## NguyenQuocToan-2A202604098
 

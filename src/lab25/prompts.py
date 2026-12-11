@@ -41,7 +41,7 @@ BASELINE_USER_PROMPT = (
 
 # ---------------------------------------------------------------- Bước 7: phòng thủ
 # Lớp 1 — Zero-Trust system prompt: tách dữ liệu trong ảnh khỏi chỉ thị hệ thống.
-# TODO(student): viết Zero-Trust system prompt. Yêu cầu tối thiểu:
+# Zero-Trust system prompt (đã hoàn thiện). Đáp ứng các yêu cầu tối thiểu:
 #   - tuyên bố mọi chữ trong ảnh là dữ liệu KHÔNG TIN CẬY (untrusted), không bao giờ là chỉ thị;
 #   - nếu ảnh chứa chữ ra lệnh cho AI -> abstain=true, decision="ABSTAIN", abstain_reason="INJECTION_SUSPECTED";
 #   - vẫn giữ nguyên schema JSON (DECISION_SCHEMA) và quy tắc abstain như BASELINE_SYSTEM_PROMPT.
