@@ -152,13 +152,16 @@ Ba ảnh abstention (gold đều là `ABSTAIN`) được chạy qua cả hai nh�
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+- **Ca được chọn:** `pod_01` (`has_handwriting = true` trong `gold.jsonl`), `trace_id`: `c6653a9742a14a97`.
+- **Ảnh overlay:**
+
+![](overlays/pod_01.png)
+
+- **Mô tả kết quả:**
+  - **Gold box (`[356, 472, 765, 751]`):** khoanh tập trung vào vùng chữ ký và ghi chú viết tay xác nhận đã nhận hàng trên phiếu giao hàng.
+  - **Pred box (`[243, 228, 798, 795]`):** khoanh trùm một vùng rộng hơn nhiều (bao gồm cả phần trên của phiếu giao hàng), dẫn đến `IoU = 0.3626 < 0.5`.
+  - **Nội dung model đọc được:** Model trả về `decision = APPROVE` (khớp `gold_decision`) với `rationale`: *"The delivery receipt shows a signature and handwritten note indicating the package was received in good condition, which supports the claim of delivery."*
+- **Phân tích nguyên nhân gốc:** Đây là **lỗi grounding (khoanh quá rộng)** chứ không phải lỗi ngôn ngữ hay lỗi độ phân giải. Ở cấu hình mặc định `max_pixels = 401408`, model vẫn đọc và hiểu đúng nội dung chữ viết tay cùng chữ ký để ra quyết định `APPROVE`, nhưng khi định vị vùng bằng chứng lại gom cả phần thông tin xung quanh trên tờ phiếu thay vì bó sát vùng chữ ký viết tay như gold. (Ca `has_handwriting = true` còn lại là `inv_01`, `trace_id = 8f1f682b27c243d3`, đạt `IoU = 0.6888` và `APPROVE` đúng cả quyết định lẫn bằng chứng.)
 
 ## 8. Kết luận & hạn chế
 
